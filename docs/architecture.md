@@ -66,3 +66,5 @@ Native thread imports use `db/thread-import.mjs` inside an immediate SQLite tran
 - TanStack Query reads/writes API state.
 - SSE (`/api/events`) invalidates list queries and appends timeline events.
 - Chat identity is stored locally in browser storage and sent with mutating requests.
+
+Antigravity session initialization is persisted through the runner `onSessionId` callback before terminal validation. The output parser detects tool permission errors and the process adapter supplies bounded stderr diagnostics to identify headless soft-denials. Errors expose fixed guidance and a validated conversation ID, without copying private tool commands/output. The CLI does not support permission control responses over its stream protocol, so Talkeby does not grant permissions or retry tools automatically.

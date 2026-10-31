@@ -68,8 +68,11 @@ test("Antigravity approval lifecycle preserves isolated conversations and resume
       const index = args.indexOf("--conversation");
       const conversation = index < 0 ? `conversation-${calls.length + 1}` : args[index + 1];
       calls.push({ binary, args, task: JSON.parse(input).message.content, conversation });
+      child.stdout.write(`${JSON.stringify({ event: "step_update", step_update: {
+        step_type: "agent_response", text_delta: "Done",
+      } })}\n`);
       child.stdout.write(`${JSON.stringify({ event: "result", result: {
-        status: "SUCCESS", response: "Done", conversation_id: conversation, usage: { input_tokens: 10, output_tokens: 2, total_tokens: 12 },
+        status: "SUCCESS", response: "", conversation_id: conversation, usage: { input_tokens: 10, output_tokens: 2, total_tokens: 12 },
       } })}\n`);
       child.emit("close", 0);
     });
@@ -93,6 +96,7 @@ test("Antigravity approval lifecycle preserves isolated conversations and resume
       const job = harness.repository.getJobById(created.jobId);
       assert.equal(job.status, "completed", job.error);
       assert.equal(job.provider, "antigravity");
+      assert.equal(job.summary, "Done");
       assert.equal(job.tokenTotal, 12);
     }
     await approved("Remember: apple");
@@ -112,5 +116,44 @@ test("Antigravity approval lifecycle preserves isolated conversations and resume
     assert.equal(calls.length, 3);
     const csrf = await harness.app.inject({ method: "POST", url: "/api/provider", payload: { provider: "antigravity" } });
     assert.equal(csrf.statusCode, 403);
+  } finally { setAntigravitySpawnForTests(); await harness.close(); }
+});
+
+test("Antigravity permission failures persist the conversation for the next approved job", async () => {
+  const harness = await createImageHarness({ mode: "interactive" });
+  const calls = [];
+  setAntigravitySpawnForTests((_binary, args) => {
+    const child = new EventEmitter();
+    child.stdout = new PassThrough(); child.stderr = new PassThrough(); child.stdin = new PassThrough(); child.kill = () => {};
+    child.stdin.on("finish", () => {
+      calls.push(args);
+      child.stdout.write(`${JSON.stringify({ event: "init", conversation_id: "blocked-session" })}\n`);
+      child.stdout.write(`${JSON.stringify({ event: "step_update", step_update: {
+        step_type: "tool", tool_info: { error: { type: "PERMISSION_DENIED", message: "permission check failed" } },
+      } })}\n`);
+      child.stdout.write(`${JSON.stringify({ event: "result", result: {
+        status: "SUCCESS", response: "", conversation_id: "blocked-session",
+      } })}\n`);
+      child.emit("close", 0);
+    });
+    return child;
+  });
+  try {
+    await post(harness, "/api/provider", { provider: "antigravity", model: "", reasoningEffort: "medium" });
+    const runner = new JobRunner(harness);
+    for (const task of ["Read the project", "Continue after reviewing permissions"]) {
+      const created = (await post(harness, "/api/jobs", { task, projectName: "demo", threadId: "thread" })).json();
+      await post(harness, `/api/jobs/${created.jobId}/approve`, {});
+      runner.enqueue(harness.state.getJobById(created.jobId));
+      await runner.queue;
+      const job = harness.repository.getJobById(created.jobId);
+      assert.equal(job.status, "failed");
+      assert.match(job.error, /blocked a tool that requires permission/);
+      assert.match(job.error, /agy --conversation blocked-session/);
+      assert.equal(harness.repository.getThreadProviderSession("thread", "antigravity").sessionId, "blocked-session");
+    }
+    assert.equal(calls[0].includes("--conversation"), false);
+    assert.equal(calls[1][calls[1].indexOf("--conversation") + 1], "blocked-session");
+    assert.equal(calls.some((args) => args.includes("--dangerously-skip-permissions")), false);
   } finally { setAntigravitySpawnForTests(); await harness.close(); }
 });

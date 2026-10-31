@@ -700,6 +700,15 @@ export class JobRunner {
             persistExtendedHistory: Boolean(this.config.codex?.persistExtendedHistory),
             sandboxMode: this.config.codex?.sandboxMode || "workspace-write",
             signal: abortController.signal,
+            onSessionId: provider === "antigravity" && activeJob.threadId && this.repository
+              ? (newSessionId) => this.repository.upsertThreadProviderSession({
+                  threadId: activeJob.threadId,
+                  provider,
+                  sessionId: newSessionId,
+                  // The conversation exists, but this job has not completed/synced.
+                  syncedJobId: null,
+                })
+              : undefined,
             onLine: (line) => {
               appendJobOutput(activeJob.id, line);
               outputTokenEstimate += estimateTokens(line);

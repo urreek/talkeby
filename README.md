@@ -351,3 +351,5 @@ npm run web:install
 
 Then restart services.
 
+
+Antigravity permission failures: headless tool approvals cannot be answered through Talkeby. Blocked tools fail the job with an `agy --conversation <id>` command for review on the host. Conversation IDs are saved when received, including for failed/empty runs, so a later follow-up can resume that conversation. See [permission troubleshooting](docs/antigravity-permissions.md).

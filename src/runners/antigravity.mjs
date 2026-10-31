@@ -32,7 +32,7 @@ class AntigravityProcess {
   constructor(config) {
     this.config = config;
     this.args = buildAntigravityArgs(config);
-    this.output = new AntigravityOutput(config.onLine);
+    this.output = new AntigravityOutput(config.onLine, config.onSessionId);
     this.decoder = new StringDecoder("utf8");
     this.stderr = "";
     this.settled = false;
@@ -74,7 +74,7 @@ class AntigravityProcess {
     if (this.settled) return;
     try {
       this.output.push(this.decoder.end());
-      const result = this.output.finish();
+      const result = this.output.finish(this.stderr);
       if (code !== 0) throw new Error(`Antigravity exited with code ${code ?? "unknown"}. ${this.stderr.trim()}`);
       this.finish(null, result);
     } catch (error) {

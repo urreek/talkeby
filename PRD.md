@@ -320,3 +320,5 @@ Developers want to code while away from their computer (travel, outdoors, commut
 4. Project switching works and reflects in execution path.
 5. AI provider switching works and new jobs use the selected provider.
 6. Setup doc produces a working local install on a clean machine.
+
+Antigravity failure recovery: persist validated native conversation IDs as soon as the CLI reports them, even if a tool is denied or the response is empty. Surface tool permission denials as failed jobs with host-side resume guidance; never treat streamed progress as successful completion after a denied tool.
