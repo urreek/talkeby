@@ -324,3 +324,5 @@ Developers want to code while away from their computer (travel, outdoors, commut
 Antigravity unattended execution: all Talkeby-launched runs pass `--dangerously-skip-permissions` to auto-approve CLI tools without changing host settings. Plan mode remains explicit, and Talkeby job approval follows the selected execution mode.
 
 Antigravity failure recovery: persist validated native conversation IDs as soon as the CLI reports them, even if a tool is denied or the response is empty. Surface tool permission denials as failed jobs with host-side resume guidance; never treat streamed progress as successful completion after a denied tool.
+
+Antigravity live visibility: show CLI-reported startup, tool transitions, checkpoint and response status in the running chat feed. Persist structured job activity events in order. Deduplicate repeated step states and keep progress summaries separate from assistant responses and token estimates. Do not expose raw reasoning, tool arguments or output through activity messages.

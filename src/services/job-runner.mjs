@@ -713,6 +713,18 @@ export class JobRunner {
               appendJobOutput(activeJob.id, line);
               outputTokenEstimate += estimateTokens(line);
             },
+            onActivity: provider === "antigravity"
+              ? (activity) => {
+                  appendJobOutput(activeJob.id, activity.message);
+                  this.eventBus.publish({
+                    jobId: activeJob.id,
+                    chatId: activeJob.chatId,
+                    eventType: "agent_log",
+                    message: activity.message,
+                    payload: { provider, type: activity.type },
+                  });
+                }
+              : undefined,
             onRuntimeApproval: shouldUseTalkebyRuntimePolicy
               ? (request) => this.resolveRuntimeApprovalRequest(activeJob, request)
               : undefined,

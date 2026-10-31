@@ -11,6 +11,7 @@ import { supportsNativeProviderSessions } from "../src/services/provider-thread-
 import { parseAntigravityModels, discoverAntigravityModels } from "../src/providers/antigravity-discovery.mjs";
 import { checkProviderConfiguration } from "../scripts/setup/provider.mjs";
 import { loadConfig } from "../src/config.mjs";
+import { getJobOutput } from "../src/services/job-output.mjs";
 
 const post = (harness, url, payload) => harness.app.inject({ method: "POST", url, payload, headers: harness.headers });
 
@@ -157,4 +158,47 @@ test("Antigravity permission failures persist the conversation for the next appr
     assert.equal(calls[1][calls[1].indexOf("--conversation") + 1], "blocked-session");
     assert.equal(calls.every((args) => args.includes("--dangerously-skip-permissions")), true);
   } finally { setAntigravitySpawnForTests(); await harness.close(); }
+});
+
+test("Antigravity publishes live activity before completion and persists ordered job events", async () => {
+  const harness = await createImageHarness();
+  let finish;
+  let notifyStarted;
+  const started = new Promise((resolve) => { notifyStarted = resolve; });
+  setAntigravitySpawnForTests(() => {
+    const child = new EventEmitter();
+    child.stdout = new PassThrough(); child.stderr = new PassThrough(); child.stdin = new PassThrough(); child.kill = () => {};
+    const send = (event) => child.stdout.write(`${JSON.stringify(event)}\n`);
+    child.stdin.on("finish", () => {
+      send({ event: "init", conversation_id: "live-session" });
+      send({ event: "step_update", step_update: { step_index: 1, step_type: "tool", state: "ACTIVE", tool_name: "read_file", tool_info: { parameters: { Path: "private-path" } } } });
+      finish = () => {
+        send({ event: "step_update", step_update: { step_index: 1, step_type: "tool", state: "DONE", tool_name: "read_file" } });
+        send({ event: "result", result: { status: "SUCCESS", response: "Final answer", conversation_id: "live-session" } });
+        child.emit("close", 0);
+      };
+      notifyStarted();
+    });
+    return child;
+  });
+  try {
+    await post(harness, "/api/provider", { provider: "antigravity", model: "", reasoningEffort: "medium" });
+    const runner = new JobRunner(harness);
+    const created = (await post(harness, "/api/jobs", { task: "Inspect the project", projectName: "demo", threadId: "thread" })).json();
+    runner.enqueue(harness.state.getJobById(created.jobId));
+    await started;
+    assert.equal(harness.repository.getJobById(created.jobId).status, "running");
+    assert.deepEqual(getJobOutput(created.jobId), ["Antigravity is preparing your request.", "Reading a file…"]);
+    finish();
+    finish = undefined;
+    await runner.queue;
+    const job = harness.repository.getJobById(created.jobId);
+    assert.equal(job.status, "completed");
+    assert.equal(job.summary, "Final answer");
+    const events = harness.repository.listEventsAfter({ afterEventId: 0, limit: 200 }).filter((event) => event.jobId === created.jobId);
+    const activity = events.filter((event) => event.eventType === "agent_log");
+    assert.deepEqual(activity.map((event) => event.message), ["Antigravity is preparing your request.", "Reading a file…", "Reading a file — completed."]);
+    assert.ok(activity.every((event) => event.createdAt && event.id < events.find((event) => event.eventType === "job_completed").id));
+    assert.doesNotMatch(JSON.stringify(activity), /private-path/);
+  } finally { finish?.(); setAntigravitySpawnForTests(); await harness.close(); }
 });

@@ -33,7 +33,7 @@ class AntigravityProcess {
   constructor(config) {
     this.config = config;
     this.args = buildAntigravityArgs(config);
-    this.output = new AntigravityOutput(config.onLine, config.onSessionId);
+    this.output = new AntigravityOutput(config.onLine, config.onSessionId, config.onActivity);
     this.decoder = new StringDecoder("utf8");
     this.stderr = "";
     this.settled = false;

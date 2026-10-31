@@ -353,3 +353,5 @@ Then restart services.
 
 
 Antigravity automatic execution: Talkeby passes `--dangerously-skip-permissions` for unattended tool execution. Blocked tools fail the job with an `agy --conversation <id>` command for review on the host. Conversation IDs are saved when received, including for failed/empty runs, so a later follow-up can resume that conversation. See [permission troubleshooting](docs/antigravity-permissions.md).
+
+Antigravity live activity: the running chat shows startup, tool activity (such as reading files, editing, or running commands), checkpoints, and response status as the CLI reports them. Thinking/reasoning events show a short status label; private reasoning, tool arguments and raw output are not displayed. Activity is saved as job events and kept separate from the final answer.

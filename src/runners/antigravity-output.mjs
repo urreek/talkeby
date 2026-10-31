@@ -1,3 +1,5 @@
+import { AntigravityActivity } from "./antigravity-activity.mjs";
+
 const MAX_OUTPUT_CHARS = 4 * 1024 * 1024;
 const SESSION_ID = /^[a-z0-9][a-z0-9._:-]{0,199}$/i;
 
@@ -10,9 +12,10 @@ function tokens(value) {
 }
 
 export class AntigravityOutput {
-  constructor(onLine, onSessionId) {
+  constructor(onLine, onSessionId, onActivity) {
     this.onLine = onLine;
     this.onSessionId = onSessionId;
+    this.activity = new AntigravityActivity(onActivity);
     this.buffer = "";
     this.sessionId = "";
     this.result = null;
@@ -47,6 +50,7 @@ export class AntigravityOutput {
     if (!event || typeof event !== "object" || Array.isArray(event)) {
       throw new Error("Antigravity returned an invalid stream event. Update agy and retry.");
     }
+    this.activity.push(event);
     if (event.event === "init") this.saveSession(event.conversation_id);
     if (event.event === "step_update" && event.step_update?.step_type === "tool") {
       const error = event.step_update.tool_info?.error;
