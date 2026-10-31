@@ -1,6 +1,7 @@
 import { listCodexModels } from "../codex-app-server.mjs";
 import { getProviderMeta, listProviderCatalog } from "./catalog.mjs";
 import { getModelReasoningMetadata } from "./model-reasoning.mjs";
+import { discoverAntigravityModels } from "./antigravity-discovery.mjs";
 import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -750,6 +751,7 @@ async function discoverOpenRouterModels() {
 }
 
 async function discoverModelsForProvider(providerId, config) {
+  if (providerId === "antigravity") return discoverAntigravityModels(config, safeExecCapture);
   if (providerId === "codex") {
     return discoverCodexModels(config);
   }

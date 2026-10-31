@@ -1,0 +1,72 @@
+const MAX_OUTPUT_CHARS = 4 * 1024 * 1024;
+const SESSION_ID = /^[a-z0-9][a-z0-9._:-]{0,199}$/i;
+
+export function antigravitySessionId(value) {
+  return typeof value === "string" && SESSION_ID.test(value) ? value : "";
+}
+
+function tokens(value) {
+  return Number.isSafeInteger(value) && value >= 0 ? value : 0;
+}
+
+export class AntigravityOutput {
+  constructor(onLine) {
+    this.onLine = onLine;
+    this.buffer = "";
+    this.sessionId = "";
+    this.result = null;
+    this.textSize = 0;
+  }
+
+  push(text) {
+    this.buffer += text;
+    let newline;
+    while ((newline = this.buffer.indexOf("\n")) !== -1) {
+      this.line(this.buffer.slice(0, newline));
+      this.buffer = this.buffer.slice(newline + 1);
+    }
+    if (this.buffer.length > MAX_OUTPUT_CHARS) throw new Error("Antigravity output exceeded the supported event size.");
+  }
+
+  line(line) {
+    if (!line.trim()) return;
+    if (line.length > MAX_OUTPUT_CHARS) throw new Error("Antigravity output exceeded the supported event size.");
+    let event;
+    try { event = JSON.parse(line); }
+    catch { throw new Error("Antigravity returned invalid streaming JSON. Update agy and retry."); }
+    if (!event || typeof event !== "object" || Array.isArray(event)) {
+      throw new Error("Antigravity returned an invalid stream event. Update agy and retry.");
+    }
+    if (event.event === "init") this.sessionId = antigravitySessionId(event.conversation_id);
+    if (event.event === "step_update" && event.step_update?.step_type === "agent_response") {
+      const delta = event.step_update.text_delta;
+      if (typeof delta === "string" && delta) {
+        this.textSize += delta.length;
+        if (this.textSize > MAX_OUTPUT_CHARS) throw new Error("Antigravity response exceeded the supported size.");
+        this.onLine?.(delta);
+      }
+    }
+    if (event.event === "result") this.result = event.result;
+  }
+
+  finish() {
+    if (this.buffer.trim()) this.line(this.buffer);
+    const result = this.result;
+    if (!result || typeof result !== "object") throw new Error("Antigravity exited without a final result. Update agy and retry.");
+    if (result.status !== "SUCCESS") {
+      throw new Error(`Antigravity ${String(result.status || "failed")}: ${String(result.error || "The run did not complete. Check agy authentication and permission rules.")}`);
+    }
+    const newSessionId = antigravitySessionId(result.conversation_id) || this.sessionId;
+    if (!newSessionId) throw new Error("Antigravity returned no conversation ID; chat continuation cannot be saved. Update agy and retry.");
+    if (typeof result.response !== "string" || !result.response.trim()) throw new Error("Antigravity completed without a response.");
+    const usage = result.usage;
+    return {
+      message: result.response.trim(), newSessionId,
+      usage: usage && typeof usage === "object" ? {
+        inputTokens: tokens(usage.input_tokens), outputTokens: tokens(usage.output_tokens),
+        totalTokens: tokens(usage.total_tokens) || tokens(usage.input_tokens) + tokens(usage.output_tokens),
+        costUsd: null,
+      } : null,
+    };
+  }
+}

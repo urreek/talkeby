@@ -694,7 +694,7 @@ export class JobRunner {
             reasoningEffort,
             planMode,
             timeoutMs: providerConfig.timeoutMs,
-            binary: providerConfig.binaries[provider] || provider,
+            binary: providerConfig.binaries[provider] || providerMeta?.defaultBinary || provider,
             sessionId,
             nativeCodexThreadMode,
             persistExtendedHistory: Boolean(this.config.codex?.persistExtendedHistory),

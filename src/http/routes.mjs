@@ -295,7 +295,7 @@ export function registerRoutes({
     const providerChecks = await Promise.all(
       SUPPORTED_PROVIDERS.map(async (provider) => {
         const meta = getProviderMeta(provider);
-        const binaryName = binaries[meta?.binaryKey || provider] || provider;
+        const binaryName = binaries[meta?.binaryKey || provider] || meta?.defaultBinary || provider;
         const envKey = meta?.builtInAuth ? "" : (meta?.envKey || "");
         const binaryInstalled = await checkBinary(binaryName);
         const apiKeySet = envKey ? Boolean(process.env[envKey]) : true;

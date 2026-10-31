@@ -1,5 +1,17 @@
 # Talkeby Architecture Notes
 
+The Antigravity runner implements the shared runner interface over stdin/stdout
+NDJSON (`--input-format stream-json --output-format stream-json`). User prompts
+never enter command arguments. The protocol parser only streams assistant text,
+requires a successful terminal result, extracts usage and conversation IDs, and
+bounds event/response sizes. The process adapter owns cancellation, timeout cleanup,
+UTF-8 decoding, and redacted failures. Provider conversations use the existing
+thread/provider session table and explicit `--conversation` IDs; no schema migration
+or "latest conversation" lookup is needed. Model discovery uses a read-only CLI
+subcommand, with JSON and tabular compatibility parsing isolated in its own module.
+Plan mode is explicit; normal coding uses accept-edits and scoped CLI permission
+settings, without automatically granting every tool permission.
+
 Output media is validated against job Markdown references and the configured
 project before being copied into `talkeby-previews/<SHA-256 job ID>/` with hashed
 reference filenames. The worker captures media before publishing completion;

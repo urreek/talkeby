@@ -2,6 +2,7 @@ const NATIVE_PROVIDER_SESSION_IDS = new Set([
   "codex",
   "claude",
   "gemini",
+  "antigravity",
   "copilot",
 ]);
 
@@ -25,6 +26,7 @@ export function providerLabel(provider) {
   if (normalized === "codex") return "Codex";
   if (normalized === "claude") return "Claude";
   if (normalized === "gemini") return "Gemini";
+  if (normalized === "antigravity") return "Antigravity";
   if (normalized === "copilot") return "GitHub Copilot";
   return normalized || "provider";
 }

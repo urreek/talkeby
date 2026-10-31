@@ -364,6 +364,7 @@ async function runDoctor() {
     codex: String(env.get("CODEX_BINARY") || "codex").trim(),
     claude: String(env.get("CLAUDE_BINARY") || "claude").trim(),
     gemini: String(env.get("GEMINI_BINARY") || "gemini").trim(),
+    antigravity: String(env.get("ANTIGRAVITY_BINARY") || "agy").trim(),
     groq: String(env.get("AIDER_BINARY") || "aider").trim(),
     openrouter: String(env.get("AIDER_BINARY") || "aider").trim(),
   };
@@ -381,6 +382,7 @@ async function runDoctor() {
     { id: "codex", binary: binaries.codex, binaryEnv: "CODEX_BINARY", apiEnv: "", builtInAuth: true },
     { id: "claude", binary: binaries.claude, binaryEnv: "CLAUDE_BINARY", apiEnv: "ANTHROPIC_API_KEY", builtInAuth: false },
     { id: "gemini", binary: binaries.gemini, binaryEnv: "GEMINI_BINARY", apiEnv: "GOOGLE_API_KEY", builtInAuth: false },
+    { id: "antigravity", binary: binaries.antigravity, binaryEnv: "ANTIGRAVITY_BINARY", apiEnv: "", builtInAuth: true },
     { id: "groq", binary: binaries.groq, binaryEnv: "AIDER_BINARY", apiEnv: "GROQ_API_KEY", builtInAuth: false },
     { id: "openrouter", binary: binaries.openrouter, binaryEnv: "AIDER_BINARY", apiEnv: "OPENROUTER_API_KEY", builtInAuth: false },
   ];

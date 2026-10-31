@@ -34,7 +34,7 @@ It runs on one primary machine, keeps Codex-style thread memory on that machine,
 - Runtime approval cards for risky actions
 - Real-time updates with SSE
 - Local SQLite persistence for jobs, events, approvals, and threads
-- Provider support for `codex`, `claude`, `gemini`, `copilot`, `groq`, and `openrouter`
+- Provider support for `codex`, `claude`, `gemini`, `antigravity`, `copilot`, `groq`, and `openrouter`
 - Observability dashboard
 
 ## Architecture
@@ -150,7 +150,7 @@ Important variables:
 - `CODEX_DISABLE_SESSION_RESUME=true|false`
 - `THREAD_DEFAULT_TOKEN_BUDGET=<int>`
 - `THREAD_AUTO_TRIM_CONTEXT_DEFAULT=true|false`
-- `AI_PROVIDER=codex|claude|gemini|copilot|groq|openrouter`
+- `AI_PROVIDER=codex|claude|gemini|antigravity|copilot|groq|openrouter`
 - `AI_MODEL=<provider-model>`
   If unset, Talkeby uses the selected provider default model.
 - `CLAUDE_BINARY`, `GEMINI_BINARY`, `COPILOT_BINARY`, `AIDER_BINARY`
@@ -166,6 +166,29 @@ Important variables:
 OpenAI Codex and Claude Code model pickers combine live discovery with a current fallback catalog. As of October 3, 2026, the fallback includes OpenAI `gpt-6.1-sol`, `gpt-6-astra`, `gpt-6-luna`, and `gpt-6-sol`, plus Claude `claude-sonnet-5-5`, `claude-opus-5-5`, `claude-fable-5-1`, and `claude-haiku-4-5`. Model IDs are verified against the [OpenAI Codex model documentation](https://learn.chatgpt.com/docs/models) and [Claude model overview](https://platform.claude.com/docs/en/models/overview). Account access and installed CLI versions determine which models can run. Claude Sonnet 5.5 requires Claude Code v2.1.284 or later; Opus 5.5 requires v2.1.280 or later. Upgrade with `claude update` ([Claude Code model configuration](https://code.claude.com/docs/en/model-config)). Claude's Provider default continues to use the CLI/account default. Explicit environment and saved thread model selections remain unchanged.
 
 Reasoning effort remains selectable for current OpenAI and supported Claude models even when live discovery is unavailable. Fallback levels are `low`, `medium`, `high`, `xhigh`, and `max`; GPT-6 Luna also supports `none`. Talkeby defaults to `medium` when supported, preserving explicit chat selections. Discovered levels take precedence; the model default is used when `medium` is unavailable. Claude Haiku does not support an effort setting, so its control stays unavailable and Talkeby omits the CLI effort flag. See [OpenAI model guidance](https://learn.chatgpt.com/docs/models) and [Claude Code effort levels](https://code.claude.com/docs/en/model-config#adjust-effort-level).
+
+To use **Google Antigravity CLI**, install the current CLI from the
+[official installation guide](https://antigravity.google/docs/install), then run
+`agy` in a terminal on the Talkeby host and complete sign-in. Select **Google
+Antigravity CLI** in the provider picker, or set `AI_PROVIDER=antigravity` in `.env`.
+`ANTIGRAVITY_BINARY` defaults to `agy`; set it to the executable path if the service
+cannot find it on PATH. Restart Talkeby after changing environment variables.
+
+Talkeby sends prompts through stdin using Antigravity's documented streaming
+protocol, streams assistant responses, records token usage, and saves a separate
+conversation ID per chat/provider. Follow-ups use `--conversation <id>`; Gemini
+sessions are kept separate. Model discovery reads `agy --output-format json models`
+and falls back to `agy models`. **Provider default** uses your CLI/account's default
+model. Reasoning effort supports low/medium/high; Plan mode uses `--mode plan`.
+Authentication stays in the CLI's credential store. If you configure API-key auth
+in Antigravity, keep `GEMINI_API_KEY` in the host environment; Talkeby never saves
+or returns it. See the [headless protocol](https://antigravity.google/docs/cli/headless/).
+
+Normal coding uses `accept-edits` and respects Antigravity permission rules;
+Talkeby does not pass `--dangerously-skip-permissions`. For commands that need
+approval, configure scoped `permissions.allow` rules in your Antigravity settings
+before submitting the job. Existing Talkeby job approval/deny/retry controls still
+apply. Image uploads remain supported by Codex only.
 
 When `AI_PROVIDER=copilot`, model discovery uses the local Copilot CLI on the host machine. Talkeby tries, in order:
 

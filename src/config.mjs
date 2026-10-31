@@ -305,7 +305,7 @@ export function loadConfig() {
     provider,
     model:
       process.env.AI_MODEL?.trim() ||
-      process.env.CODEX_MODEL?.trim() ||
+      (provider === "codex" ? process.env.CODEX_MODEL?.trim() : "") ||
       providerMeta?.defaultModel ||
       "",
     timeoutMs: codexTimeoutMs,
@@ -313,6 +313,7 @@ export function loadConfig() {
       codex: normalizeBinarySetting(process.env.CODEX_BINARY, "codex"),
       claude: normalizeBinarySetting(process.env.CLAUDE_BINARY, "claude"),
       gemini: normalizeBinarySetting(process.env.GEMINI_BINARY, "gemini"),
+      antigravity: normalizeBinarySetting(process.env.ANTIGRAVITY_BINARY, "agy"),
       copilot: normalizeBinarySetting(process.env.COPILOT_BINARY, "copilot"),
       groq: normalizeBinarySetting(process.env.AIDER_BINARY, "aider"),
       openrouter: normalizeBinarySetting(process.env.AIDER_BINARY, "aider"),

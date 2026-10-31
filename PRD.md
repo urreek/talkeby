@@ -1,5 +1,11 @@
 # PRD: Talkeby Mobile Copilot
 
+Antigravity CLI is a separate provider (`antigravity`, binary `agy`) with built-in
+host authentication, live model discovery, streamed assistant output, token usage,
+plan mode, reasoning effort, cancellation, and per-chat native conversation resume.
+It uses the existing job approval lifecycle and provider registry; Gemini sessions
+are not reused. Provider credentials remain outside the database and frontend.
+
 Generated output media: save referenced project-local images and videos in each
 project's Git-ignored `talkeby-previews/<job-hash>/` directory at job completion.
 Copies must remain viewable/downloadable for one week by default, survive source

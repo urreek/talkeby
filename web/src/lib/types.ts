@@ -167,7 +167,7 @@ export interface ModeResponse {
   executionMode?: ExecutionMode;
 }
 
-export type AIProvider = "codex" | "claude" | "gemini" | "copilot" | "groq" | "openrouter";
+export type AIProvider = "codex" | "claude" | "gemini" | "antigravity" | "copilot" | "groq" | "openrouter";
 
 export type ReasoningEffort = "" | string;
 

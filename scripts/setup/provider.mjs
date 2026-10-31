@@ -1,13 +1,14 @@
 export function checkProviderConfiguration(env) {
   const provider = env.AI_PROVIDER.toLowerCase();
   const binaryKey = { codex: "CODEX_BINARY", claude: "CLAUDE_BINARY", gemini: "GEMINI_BINARY",
-    copilot: "COPILOT_BINARY", groq: "AIDER_BINARY", openrouter: "AIDER_BINARY" }[provider];
+    antigravity: "ANTIGRAVITY_BINARY", copilot: "COPILOT_BINARY", groq: "AIDER_BINARY", openrouter: "AIDER_BINARY" }[provider];
   if (!binaryKey) throw new Error("AI_PROVIDER is unsupported. Choose a provider listed in .env.example.");
   if (provider === "codex" && !/^(false|0|no|off)$/i.test(env.CODEX_PARITY_MODE || "")
     && /^(true|1|yes|on)$/i.test(env.RUNTIME_POLICY_ENABLED || "")) {
     throw new Error("Native Codex continuity requires RUNTIME_POLICY_ENABLED=false in .env. Your existing setting was preserved.");
   }
-  return { provider, binaryKey, configuredBinary: env[binaryKey] || (provider === "groq" || provider === "openrouter" ? "aider" : provider) };
+  const defaultBinary = provider === "antigravity" ? "agy" : provider === "groq" || provider === "openrouter" ? "aider" : provider;
+  return { provider, binaryKey, configuredBinary: env[binaryKey] || defaultBinary };
 }
 
 export function requireSuccess(result, action) {
