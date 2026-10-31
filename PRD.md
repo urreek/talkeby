@@ -321,4 +321,6 @@ Developers want to code while away from their computer (travel, outdoors, commut
 5. AI provider switching works and new jobs use the selected provider.
 6. Setup doc produces a working local install on a clean machine.
 
+Antigravity unattended execution: all Talkeby-launched runs pass `--dangerously-skip-permissions` to auto-approve CLI tools without changing host settings. Plan mode remains explicit, and Talkeby job approval follows the selected execution mode.
+
 Antigravity failure recovery: persist validated native conversation IDs as soon as the CLI reports them, even if a tool is denied or the response is empty. Surface tool permission denials as failed jobs with host-side resume guidance; never treat streamed progress as successful completion after a denied tool.

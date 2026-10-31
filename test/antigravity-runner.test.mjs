@@ -48,7 +48,7 @@ test("Antigravity streams split UTF-8/JSON, sends task over stdin, and returns e
   assert.equal(calls[0].binary, "agy");
   assert.equal(calls[0].options.cwd, "/workspace");
   assert.equal(calls[0].args.includes(task), false);
-  assert.equal(calls[0].args.includes("--dangerously-skip-permissions"), false);
+  assert.equal(calls[0].args.includes("--dangerously-skip-permissions"), true);
   assert.deepEqual(JSON.parse(calls[0].input), { event: "user", message: { content: task } });
 });
 
@@ -133,6 +133,8 @@ test("Antigravity uses exact conversation IDs and plan/effort flags without glob
   assert.equal(args[args.indexOf("--mode") + 1], "plan");
   assert.equal(args[args.indexOf("--effort") + 1], "medium");
   assert.equal(args.includes("--continue"), false);
+  assert.equal(args.includes("--dangerously-skip-permissions"), true);
+  assert.equal(buildAntigravityArgs({}).includes("--dangerously-skip-permissions"), true);
   assert.throws(() => buildAntigravityArgs({ sessionId: "--continue" }), /Invalid.*conversation/);
   assert.throws(() => buildAntigravityArgs({ reasoningEffort: "xhigh" }), /reasoning effort/);
   assert.throws(() => buildAntigravityArgs({ model: "model & echo injected" }), /Invalid.*model slug/);

@@ -184,11 +184,11 @@ Authentication stays in the CLI's credential store. If you configure API-key aut
 in Antigravity, keep `GEMINI_API_KEY` in the host environment; Talkeby never saves
 or returns it. See the [headless protocol](https://antigravity.google/docs/cli/headless/).
 
-Normal coding uses `accept-edits` and respects Antigravity permission rules;
-Talkeby does not pass `--dangerously-skip-permissions`. For commands that need
-approval, configure scoped `permissions.allow` rules in your Antigravity settings
-before submitting the job. Existing Talkeby job approval/deny/retry controls still
-apply. Image uploads remain supported by Codex only.
+Normal coding uses `accept-edits` with `--dangerously-skip-permissions` so
+Antigravity tools, including commands and file writes, run without approval prompts.
+The flag applies only to Talkeby-launched processes and does not change your CLI
+settings. Select Talkeby **Auto** execution mode to also skip the job approval step.
+Plan mode still uses `--mode plan`. Image uploads remain supported by Codex only.
 
 When `AI_PROVIDER=copilot`, model discovery uses the local Copilot CLI on the host machine. Talkeby tries, in order:
 
@@ -352,4 +352,4 @@ npm run web:install
 Then restart services.
 
 
-Antigravity permission failures: headless tool approvals cannot be answered through Talkeby. Blocked tools fail the job with an `agy --conversation <id>` command for review on the host. Conversation IDs are saved when received, including for failed/empty runs, so a later follow-up can resume that conversation. See [permission troubleshooting](docs/antigravity-permissions.md).
+Antigravity automatic execution: Talkeby passes `--dangerously-skip-permissions` for unattended tool execution. Blocked tools fail the job with an `agy --conversation <id>` command for review on the host. Conversation IDs are saved when received, including for failed/empty runs, so a later follow-up can resume that conversation. See [permission troubleshooting](docs/antigravity-permissions.md).

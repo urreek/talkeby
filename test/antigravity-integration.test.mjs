@@ -104,6 +104,7 @@ test("Antigravity approval lifecycle preserves isolated conversations and resume
     assert.equal(calls[1].conversation, calls[0].conversation);
     assert.equal(calls[1].task, "What did I ask you to remember?");
     assert.equal(calls[0].binary, "agy");
+    assert.equal(calls.every((call) => call.args.includes("--dangerously-skip-permissions")), true);
     assert.equal(harness.repository.getThreadProviderSession("thread", "antigravity").sessionId, calls[0].conversation);
     harness.repository.createThread({ id: "other", projectName: "demo", title: "Other" });
     await approved("A separate chat", "other");
@@ -154,6 +155,6 @@ test("Antigravity permission failures persist the conversation for the next appr
     }
     assert.equal(calls[0].includes("--conversation"), false);
     assert.equal(calls[1][calls[1].indexOf("--conversation") + 1], "blocked-session");
-    assert.equal(calls.some((args) => args.includes("--dangerously-skip-permissions")), false);
+    assert.equal(calls.every((args) => args.includes("--dangerously-skip-permissions")), true);
   } finally { setAntigravitySpawnForTests(); await harness.close(); }
 });

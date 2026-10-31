@@ -9,8 +9,8 @@ UTF-8 decoding, and redacted failures. Provider conversations use the existing
 thread/provider session table and explicit `--conversation` IDs; no schema migration
 or "latest conversation" lookup is needed. Model discovery uses a read-only CLI
 subcommand, with JSON and tabular compatibility parsing isolated in its own module.
-Plan mode is explicit; normal coding uses accept-edits and scoped CLI permission
-settings, without automatically granting every tool permission.
+Plan mode is explicit; normal coding uses accept-edits. Talkeby launches Antigravity
+with `--dangerously-skip-permissions` to approve tools for that process only.
 
 Output media is validated against job Markdown references and the configured
 project before being copied into `talkeby-previews/<SHA-256 job ID>/` with hashed
@@ -67,4 +67,4 @@ Native thread imports use `db/thread-import.mjs` inside an immediate SQLite tran
 - SSE (`/api/events`) invalidates list queries and appends timeline events.
 - Chat identity is stored locally in browser storage and sent with mutating requests.
 
-Antigravity session initialization is persisted through the runner `onSessionId` callback before terminal validation. The output parser detects tool permission errors and the process adapter supplies bounded stderr diagnostics to identify headless soft-denials. Errors expose fixed guidance and a validated conversation ID, without copying private tool commands/output. The CLI does not support permission control responses over its stream protocol, so Talkeby does not grant permissions or retry tools automatically.
+Antigravity session initialization is persisted through the runner `onSessionId` callback before terminal validation. The output parser detects tool permission errors and the process adapter supplies bounded stderr diagnostics to identify headless soft-denials. Errors expose fixed guidance and a validated conversation ID, without copying private tool commands/output. The CLI does not support permission control responses over its stream protocol, so Talkeby uses the per-process `--dangerously-skip-permissions` launch flag for unattended execution and does not retry failed tools automatically.

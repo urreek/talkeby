@@ -20,7 +20,8 @@ export function buildAntigravityArgs(config) {
   if (config.reasoningEffort && !["low", "medium", "high"].includes(config.reasoningEffort)) {
     throw new Error("Antigravity reasoning effort must be low, medium, or high.");
   }
-  const args = ["--input-format", "stream-json", "--output-format", "stream-json", "--disable-slash-commands",
+  // Talkeby-launched runs are unattended; authorize tools for this CLI process only.
+  const args = ["--input-format", "stream-json", "--output-format", "stream-json", "--disable-slash-commands", "--dangerously-skip-permissions",
     "--print-timeout", `${config.timeoutMs || 900_000}ms`, "--mode", config.planMode ? "plan" : "accept-edits"];
   if (config.model) args.push("--model", config.model);
   if (config.reasoningEffort) args.push("--effort", config.reasoningEffort);
