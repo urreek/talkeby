@@ -144,6 +144,7 @@ Important variables:
 - `DEFAULT_PROJECT=<name>`
 - `CODEX_MODEL=<model>`
   If unset, Codex defaults to `gpt-6.1-sol`.
+  Select `gpt-6.3-astra` under OpenAI Codex to use GPT-6.3 Astra, or set `CODEX_MODEL=gpt-6.3-astra` and restart Talkeby to use it by default. Saved chat selections take precedence. If Codex reports `model_not_found`, check `CODEX_BINARY` and update that CLI (verified with 0.177.3).
 - `CODEX_PARITY_MODE=true|false`
 - `CODEX_PERSIST_EXTENDED_HISTORY=true|false`
 - `CODEX_SANDBOX_MODE=read-only|workspace-write|danger-full-access`

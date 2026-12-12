@@ -16,6 +16,7 @@ export const PROVIDER_CATALOG = {
     builtInAuth: true,
     defaultModel: "gpt-6.1-sol",
     catalogModels: [
+      "gpt-6.3-astra",
       "gpt-6.1-sol",
       "gpt-6-astra",
       "gpt-6-luna",

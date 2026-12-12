@@ -11,6 +11,7 @@ function effort(levels, defaultReasoningEffort) {
 // CLI-compatible fallback capabilities; live discovery takes precedence.
 const MODEL_REASONING = {
   codex: {
+    "gpt-6.3-astra": effort([...STANDARD_LEVELS, "ultra", "persistent"], "low"),
     "gpt-6.1-sol": effort(STANDARD_LEVELS, "medium"),
     "gpt-6-astra": effort(STANDARD_LEVELS, "low"),
     "gpt-6-luna": effort(["none", ...STANDARD_LEVELS], "high"),
